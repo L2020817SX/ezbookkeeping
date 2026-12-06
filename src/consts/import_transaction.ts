@@ -32,6 +32,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                         extensions: '.tsv',
                     }
                 ],
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'export-transactions'
@@ -64,6 +67,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                     }
                 ],
                 supportedEncodings: SUPPORTED_FILE_ENCODINGS,
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'how-to-import-delimiter-separated-values-dsv-file-or-data'
@@ -91,6 +97,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                     }
                 ],
                 dataFromTextbox: true,
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'how-to-import-delimiter-separated-values-dsv-file-or-data'
@@ -112,6 +121,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                         extensions: '.xls',
                     }
                 ],
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'how-to-import-delimiter-separated-values-dsv-file-or-data'
@@ -123,6 +135,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 extensions: '.txt',
                 dataFromTextbox: true,
                 needAITextRecognition: true,
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 supportedAIAdditionalPrompt: true
             },
             {
@@ -130,6 +145,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 name: 'AI Batch Image Recognition',
                 extensions: '.jpg,.jpeg,.png,.gif,.webp',
                 needAIImageRecognition: true,
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 supportedAIAdditionalPrompt: true
             },
         ]
@@ -140,12 +158,18 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
             {
                 type: 'ofx',
                 name: 'Open Financial Exchange (OFX) File',
-                extensions: '.ofx'
+                extensions: '.ofx',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             },
             {
                 type: 'qfx',
                 name: 'Quicken Financial Exchange (QFX) File',
-                extensions: '.qfx'
+                extensions: '.qfx',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             },
             {
                 type: 'qif',
@@ -167,13 +191,17 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 ],
                 supportedAdditionalOptions: {
                     payeeAsTag: false,
-                    payeeAsDescription: true
+                    payeeAsDescription: true,
+                    autoCreateItems: false
                 }
             },
             {
                 type: 'iif',
                 name: 'Intuit Interchange Format (IIF) File',
-                extensions: '.iif'
+                extensions: '.iif',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             }
         ]
     },
@@ -183,17 +211,26 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
             {
                 type: 'camt052',
                 name: 'Camt.052 Bank to Customer Statement File',
-                extensions: '.xml'
+                extensions: '.xml',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             },
             {
                 type: 'camt053',
                 name: 'Camt.053 Bank to Customer Statement File',
-                extensions: '.xml'
+                extensions: '.xml',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             },
             {
                 type: 'mt940',
                 name: 'MT940 Consumer Statement Message File',
-                extensions: '.txt'
+                extensions: '.txt',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             }
         ]
     },
@@ -204,6 +241,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 type: 'alipay_app_csv',
                 name: 'Alipay (App) Statement File',
                 extensions: '.csv',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
                     anchor: '如何获取支付宝app交易流水文件'
@@ -213,6 +253,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 type: 'alipay_web_csv',
                 name: 'Alipay (Web) Statement File',
                 extensions: '.csv',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
                     anchor: '如何获取支付宝网页版交易流水文件'
@@ -234,6 +277,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                         extensions: '.csv',
                     }
                 ],
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
                     anchor: '如何获取微信支付账单文件'
@@ -243,6 +289,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 type: 'jdcom_finance_app_csv',
                 name: 'JD.com Finance Statement File',
                 extensions: '.csv',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
                     anchor: '如何获取京东金融账单文件'
@@ -257,6 +306,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 type: 'gnucash',
                 name: 'GnuCash XML Database File',
                 extensions: '.gnucash',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'how-to-get-gnucash-xml-database-file'
@@ -266,6 +318,9 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                 type: 'firefly_iii_csv',
                 name: 'Firefly III Data Export File',
                 extensions: '.csv',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                },
                 document: {
                     supportMultiLanguages: true,
                     anchor: 'how-to-get-firefly-iii-data-export-file'
@@ -274,7 +329,10 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
             {
                 type: 'beancount',
                 name: 'Beancount Data File',
-                extensions: '.beancount'
+                extensions: '.beancount',
+                supportedAdditionalOptions: {
+                    autoCreateItems: false
+                }
             },
             {
                 type: 'feidee_mymoney_csv',
@@ -284,6 +342,7 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                     memberAsTag: false,
                     projectAsTag: false,
                     merchantAsTag: false,
+                    autoCreateItems: false
                 },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
@@ -298,6 +357,7 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                     memberAsTag: false,
                     projectAsTag: false,
                     merchantAsTag: false,
+                    autoCreateItems: false
                 },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
@@ -312,6 +372,7 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
                     memberAsTag: false,
                     projectAsTag: false,
                     merchantAsTag: false,
+                    autoCreateItems: false
                 },
                 document: {
                     supportMultiLanguages: 'zh-Hans',
@@ -342,5 +403,9 @@ export const ALL_IMPORT_FILE_ADDITIONAL_OPTIONS: KeyAndName[] = [
     {
         key: 'merchantAsTag',
         name: 'Parse Merchant as Tag'
+    },
+    {
+        key: 'autoCreateItems',
+        name: 'Auto Create Missing Accounts, Categories and Tags'
     }
 ];

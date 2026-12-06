@@ -20,6 +20,7 @@ export interface ImportFileTypeSupportedAdditionalOptions extends Record<string,
     readonly memberAsTag?: boolean;
     readonly projectAsTag?: boolean;
     readonly merchantAsTag?: boolean;
+    readonly autoCreateItems?: boolean;
 }
 
 export interface ImportFileType extends ImportFileTypeAndExtensions {

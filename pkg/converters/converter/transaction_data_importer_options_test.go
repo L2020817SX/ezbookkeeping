@@ -79,6 +79,40 @@ func TestParseImporterOptions_WithInvalidOptions(t *testing.T) {
 	assert.Equal(t, false, actualValue.IsMerchantAsTag())
 }
 
+func TestParseImporterOptions_AutoCreateItems(t *testing.T) {
+	actualValue := ParseImporterOptions(nil, "autoCreateItems")
+	expectedValue := TransactionDataImporterOptions{
+		payeeAsTag:      false,
+		memberAsTag:     false,
+		projectAsTag:    false,
+		merchantAsTag:   false,
+		autoCreateItems: true,
+	}
+	assert.Equal(t, expectedValue, actualValue)
+	assert.Equal(t, true, actualValue.IsAutoCreateItems())
+
+	actualValue = ParseImporterOptions(nil, "memberAsTag,autoCreateItems")
+	assert.Equal(t, true, actualValue.IsMemberAsTag())
+	assert.Equal(t, true, actualValue.IsAutoCreateItems())
+
+	actualValue = ParseImporterOptions(nil, "")
+	assert.Equal(t, false, actualValue.IsAutoCreateItems())
+	assert.Equal(t, false, DefaultImporterOptions.IsAutoCreateItems())
+}
+
+func TestParseImporterOptions_WithAutoCreateItems(t *testing.T) {
+	original := ParseImporterOptions(nil, "memberAsTag")
+	assert.Equal(t, false, original.IsAutoCreateItems())
+
+	cloned := original.WithAutoCreateItems()
+	assert.Equal(t, true, cloned.IsAutoCreateItems())
+	assert.Equal(t, true, cloned.IsMemberAsTag())
+	assert.Equal(t, false, original.IsAutoCreateItems())
+
+	clonedAgain := cloned.Clone()
+	assert.Equal(t, true, clonedAgain.IsAutoCreateItems())
+}
+
 func TestParseImporterOptions_Clone(t *testing.T) {
 	original := TransactionDataImporterOptions{
 		payeeAsTag:         true,

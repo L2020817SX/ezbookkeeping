@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "구성원을 태그로 구문 분석",
     "Parse Project as Tag": "프로젝트를 태그로 구문 분석",
     "Parse Merchant as Tag": "상인을 태그로 구문 분석",
+    "Auto Create Missing Accounts, Categories and Tags": "누락된 계정, 카테고리 및 태그 자동 생성",
     "Additional Prompt": "Additional Prompt",
     "Data File": "데이터 파일",
     "Data to import": "가져올 데이터",

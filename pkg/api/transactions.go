@@ -2927,6 +2927,15 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 		return nil, errs.Or(err, errs.ErrOperationFailed)
 	}
 
+	if additionalOptions.IsAutoCreateItems() {
+		err = a.autoCreateImportedItems(c, user, clientTimezone, categories, parsedTransactions, accountMap, expenseCategoryMap, incomeCategoryMap, transferCategoryMap, tagMap)
+
+		if err != nil {
+			log.Errorf(c, "[transactions.TransactionParseImportFileHandler] failed to auto create missing items for user \"uid:%d\", because %s", user.Uid, err.Error())
+			return nil, errs.Or(err, errs.ErrOperationFailed)
+		}
+	}
+
 	parsedTransactionRespsList := parsedTransactions.ToImportTransactionResponseList()
 
 	if len(parsedTransactionRespsList) < 1 {
@@ -2939,6 +2948,228 @@ func (a *TransactionsApi) TransactionParseImportFileHandler(c *core.WebContext) 
 	}
 
 	return parsedTransactionResps, nil
+}
+
+func (a *TransactionsApi) autoCreateImportedItems(c *core.WebContext, user *models.User, clientTimezone *time.Location, existingCategories []*models.TransactionCategory, importedTransactions models.ImportedTransactionSlice, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) error {
+	// The parser adds missing accounts / categories / tags with zero id into the maps,
+	// create them in database and fill the real ids back to the parsed transactions.
+	maxAccountOrder, err := a.accounts.GetMaxDisplayOrder(c, user.Uid, models.ACCOUNT_CATEGORY_CASH)
+
+	if err != nil {
+		return err
+	}
+
+	for _, account := range accountMap {
+		if account == nil || account.AccountId > 0 || account.Name == "" {
+			continue
+		}
+
+		maxAccountOrder++
+		account.Category = models.ACCOUNT_CATEGORY_CASH
+		account.Type = models.ACCOUNT_TYPE_SINGLE_ACCOUNT
+		account.DisplayOrder = maxAccountOrder
+		account.Icon = 1
+		account.IconType = core.ICON_TYPE_SYSTEM
+		account.Color = "000000"
+		account.Balance = 0
+		account.Extend = &models.AccountExtend{}
+
+		err = a.accounts.CreateAccounts(c, account, 0, nil, nil, clientTimezone)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	categoryMaps := []struct {
+		categoryType models.TransactionCategoryType
+		categoryMap  map[string]map[string]*models.TransactionCategory
+	}{
+		{models.CATEGORY_TYPE_EXPENSE, expenseCategoryMap},
+		{models.CATEGORY_TYPE_INCOME, incomeCategoryMap},
+		{models.CATEGORY_TYPE_TRANSFER, transferCategoryMap},
+	}
+
+	for _, item := range categoryMaps {
+		maxOrder := int32(0)
+		maxOrderFetched := false
+		newParentCategories := make(map[string]*models.TransactionCategory)
+		subCategoryOrders := make(map[int64]int32)
+
+		for subCategoryName, parentCategories := range item.categoryMap {
+			for parentCategoryName, subCategory := range parentCategories {
+				if subCategory == nil || subCategory.CategoryId > 0 {
+					continue
+				}
+
+				if subCategoryName == "" {
+					// No category name in the imported data, reuse an existing visible sub category
+					var existsSubCategory *models.TransactionCategory
+
+					for _, category := range existingCategories {
+						if category.Type == item.categoryType && category.ParentCategoryId != models.LevelOneTransactionCategoryParentId && !category.Hidden {
+							existsSubCategory = category
+							break
+						}
+					}
+
+					if existsSubCategory != nil {
+						parentCategories[parentCategoryName] = existsSubCategory
+						continue
+					}
+
+					if parentCategoryName != "" {
+						subCategoryName = parentCategoryName
+					} else {
+						switch item.categoryType {
+						case models.CATEGORY_TYPE_INCOME:
+							subCategoryName = "Income"
+						case models.CATEGORY_TYPE_EXPENSE:
+							subCategoryName = "Expense"
+						default:
+							subCategoryName = "Transfer"
+						}
+					}
+				}
+
+				if parentCategoryName == "" {
+					parentCategoryName = subCategoryName
+				}
+
+				parentCategory := newParentCategories[parentCategoryName]
+
+				if parentCategory == nil {
+					for _, category := range existingCategories {
+						if category.Type == item.categoryType && category.ParentCategoryId == models.LevelOneTransactionCategoryParentId && category.Name == parentCategoryName {
+							parentCategory = category
+							break
+						}
+					}
+				}
+
+				if parentCategory == nil {
+					if !maxOrderFetched {
+						maxOrder, err = a.transactionCategories.GetMaxDisplayOrder(c, user.Uid, item.categoryType)
+
+						if err != nil {
+							return err
+						}
+
+						maxOrderFetched = true
+					}
+
+					maxOrder++
+					parentCategory = &models.TransactionCategory{
+						Uid:              user.Uid,
+						Name:             parentCategoryName,
+						Type:             item.categoryType,
+						ParentCategoryId: models.LevelOneTransactionCategoryParentId,
+						DisplayOrder:     maxOrder,
+						Icon:             561,
+						IconType:         core.ICON_TYPE_SYSTEM,
+						Color:            "000000",
+					}
+
+					err = a.transactionCategories.CreateCategory(c, parentCategory)
+
+					if err != nil {
+						return err
+					}
+
+					newParentCategories[parentCategoryName] = parentCategory
+				}
+
+				subCategoryOrder, exists := subCategoryOrders[parentCategory.CategoryId]
+
+				if !exists {
+					subCategoryOrder, err = a.transactionCategories.GetMaxSubCategoryDisplayOrder(c, user.Uid, item.categoryType, parentCategory.CategoryId)
+
+					if err != nil {
+						return err
+					}
+				}
+
+				subCategoryOrder++
+				subCategoryOrders[parentCategory.CategoryId] = subCategoryOrder
+
+				subCategory.Name = subCategoryName
+				subCategory.Type = item.categoryType
+				subCategory.ParentCategoryId = parentCategory.CategoryId
+				subCategory.DisplayOrder = subCategoryOrder
+				subCategory.Icon = 561
+				subCategory.IconType = core.ICON_TYPE_SYSTEM
+				subCategory.Color = "000000"
+
+				err = a.transactionCategories.CreateCategory(c, subCategory)
+
+				if err != nil {
+					return err
+				}
+			}
+		}
+	}
+
+	newTags := make([]*models.TransactionTag, 0)
+
+	for _, tag := range tagMap {
+		if tag != nil && tag.TagId == 0 && tag.Name != "" {
+			newTags = append(newTags, tag)
+		}
+	}
+
+	if len(newTags) > 0 {
+		err = a.transactionTags.CreateTags(c, user.Uid, newTags, true)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	for _, transaction := range importedTransactions {
+		if transaction.CategoryId == 0 && transaction.Type != models.TRANSACTION_DB_TYPE_MODIFY_BALANCE {
+			var categoryMap map[string]map[string]*models.TransactionCategory
+
+			switch transaction.Type {
+			case models.TRANSACTION_DB_TYPE_EXPENSE:
+				categoryMap = expenseCategoryMap
+			case models.TRANSACTION_DB_TYPE_INCOME:
+				categoryMap = incomeCategoryMap
+			case models.TRANSACTION_DB_TYPE_TRANSFER_OUT:
+				categoryMap = transferCategoryMap
+			}
+
+			if subCategories, exists := categoryMap[transaction.OriginalCategoryName]; exists {
+				for _, subCategory := range subCategories {
+					if subCategory != nil && subCategory.CategoryId > 0 {
+						transaction.CategoryId = subCategory.CategoryId
+						break
+					}
+				}
+			}
+		}
+
+		if transaction.AccountId == 0 {
+			if account, exists := accountMap[transaction.OriginalSourceAccountName]; exists && account != nil && account.AccountId > 0 {
+				transaction.AccountId = account.AccountId
+			}
+		}
+
+		if transaction.Type == models.TRANSACTION_DB_TYPE_TRANSFER_OUT && transaction.RelatedAccountId == 0 {
+			if account, exists := accountMap[transaction.OriginalDestinationAccountName]; exists && account != nil && account.AccountId > 0 {
+				transaction.RelatedAccountId = account.AccountId
+			}
+		}
+
+		for i, tagId := range transaction.TagIds {
+			if tagId == "0" && i < len(transaction.OriginalTagNames) {
+				if tag, exists := tagMap[transaction.OriginalTagNames[i]]; exists && tag != nil && tag.TagId > 0 {
+					transaction.TagIds[i] = utils.Int64ToString(tag.TagId)
+				}
+			}
+		}
+	}
+
+	return nil
 }
 
 // TransactionImportHandler imports transactions by request parameters for current user

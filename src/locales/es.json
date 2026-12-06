@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Parsear Miembro como Etiqueta",
     "Parse Project as Tag": "Parsear Proyecto como Etiqueta",
     "Parse Merchant as Tag": "Parsear Vendedor como Etiqueta",
+    "Auto Create Missing Accounts, Categories and Tags": "Crear automáticamente cuentas, categorías y etiquetas faltantes",
     "Additional Prompt": "Additional Prompt",
     "Data File": "Archivo de datos",
     "Data to import": "Datos a importar",

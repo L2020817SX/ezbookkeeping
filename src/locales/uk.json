@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Розбирати учасника як тег",
     "Parse Project as Tag": "Розбирати проект як тег",
     "Parse Merchant as Tag": "Розбирати продавця як тег",
+    "Auto Create Missing Accounts, Categories and Tags": "Автоматично створювати відсутні рахунки, категорії та теги",
     "Additional Prompt": "Additional Prompt",
     "Data File": "Файл даних",
     "Data to import": "Дані для імпорту",

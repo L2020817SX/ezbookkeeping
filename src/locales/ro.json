@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Interpretează membrul ca etichetă",
     "Parse Project as Tag": "Interpretează proiectul ca etichetă",
     "Parse Merchant as Tag": "Interpretează comerciantul ca etichetă",
+    "Auto Create Missing Accounts, Categories and Tags": "Creează automat conturile, categoriile și etichetele lipsă",
     "Additional Prompt": "Additional Prompt",
     "Data File": "Fișier de date",
     "Data to import": "Date de importat",

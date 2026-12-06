@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "メンバーをタグとして解析",
     "Parse Project as Tag": "プロジェクトをタグとして解析",
     "Parse Merchant as Tag": "店舗をタグとして解析",
+    "Auto Create Missing Accounts, Categories and Tags": "存在しない口座・カテゴリ・タグを自動作成",
     "Additional Prompt": "追加プロンプト",
     "Data File": "データファイル",
     "Data to import": "インポートするデータ",

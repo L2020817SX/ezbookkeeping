@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Üyeyi Etiket Olarak Ayrıştır",
     "Parse Project as Tag": "Projeyi Etiket Olarak Ayrıştır",
     "Parse Merchant as Tag": "Satıcıyı (Merchant) Etiket Olarak Ayrıştır",
+    "Auto Create Missing Accounts, Categories and Tags": "Eksik Hesapları, Kategorileri ve Etiketleri Otomatik Oluştur",
     "Additional Prompt": "Ek İstem",
     "Data File": "Veri Dosyası",
     "Data to import": "İçe aktarılacak veri",

@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Člena použiť ako štítok",
     "Parse Project as Tag": "Projekt použiť ako štítok",
     "Parse Merchant as Tag": "Obchodníka použiť ako štítok",
+    "Auto Create Missing Accounts, Categories and Tags": "Automaticky vytvoriť chýbajúce účty, kategórie a štítky",
     "Additional Prompt": "Doplňujúce zadanie",
     "Data File": "Dátový súbor",
     "Data to import": "Údaje na import",

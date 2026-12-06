@@ -14,6 +14,7 @@ type TransactionDataImporterOptions struct {
 	memberAsTag        bool
 	projectAsTag       bool
 	merchantAsTag      bool
+	autoCreateItems    bool
 	aiAdditionalPrompt string
 	aiImageContentType string
 }
@@ -26,6 +27,7 @@ var DefaultImporterOptions = TransactionDataImporterOptions{
 	memberAsTag:        false,
 	projectAsTag:       false,
 	merchantAsTag:      false,
+	autoCreateItems:    false,
 	aiAdditionalPrompt: "",
 	aiImageContentType: "",
 }
@@ -58,6 +60,11 @@ func (o TransactionDataImporterOptions) IsProjectAsTag() bool {
 // IsMerchantAsTag returns whether to import merchant as tag
 func (o TransactionDataImporterOptions) IsMerchantAsTag() bool {
 	return o.merchantAsTag
+}
+
+// IsAutoCreateItems returns whether to automatically create missing accounts, categories and tags
+func (o TransactionDataImporterOptions) IsAutoCreateItems() bool {
+	return o.autoCreateItems
 }
 
 // GetAIAdditionalPrompt returns the additional prompt for AI-based transaction data importer
@@ -105,6 +112,13 @@ func (o TransactionDataImporterOptions) WithMerchantAsTag() TransactionDataImpor
 	return cloned
 }
 
+// WithAutoCreateItems sets the option to automatically create missing accounts, categories and tags
+func (o TransactionDataImporterOptions) WithAutoCreateItems() TransactionDataImporterOptions {
+	cloned := o.Clone()
+	cloned.autoCreateItems = true
+	return cloned
+}
+
 // WithAIAdditionalPrompt sets the additional prompt for AI-based transaction data importer
 func (o TransactionDataImporterOptions) WithAIAdditionalPrompt(prompt string) TransactionDataImporterOptions {
 	cloned := o.Clone()
@@ -128,6 +142,7 @@ func (o TransactionDataImporterOptions) Clone() TransactionDataImporterOptions {
 		memberAsTag:        o.memberAsTag,
 		projectAsTag:       o.projectAsTag,
 		merchantAsTag:      o.merchantAsTag,
+		autoCreateItems:    o.autoCreateItems,
 		aiAdditionalPrompt: o.aiAdditionalPrompt,
 		aiImageContentType: o.aiImageContentType,
 	}
@@ -155,6 +170,8 @@ func ParseImporterOptions(config *settings.Config, s string) TransactionDataImpo
 			options.projectAsTag = true
 		case "merchantAsTag":
 			options.merchantAsTag = true
+		case "autoCreateItems":
+			options.autoCreateItems = true
 		}
 	}
 

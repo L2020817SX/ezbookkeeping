@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Ανάγνωση μέλους ως ετικέτας",
     "Parse Project as Tag": "Ανάγνωση έργου ως ετικέτας",
     "Parse Merchant as Tag": "Ανάγνωση εμπόρου ως ετικέτας",
+    "Auto Create Missing Accounts, Categories and Tags": "Αυτόματη δημιουργία λογαριασμών, κατηγοριών και ετικετών που λείπουν",
     "Additional Prompt": "Πρόσθετο prompt",
     "Data File": "Αρχείο δεδομένων",
     "Data to import": "Δεδομένα προς εισαγωγή",

@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "將成員解析為標籤",
     "Parse Project as Tag": "將專案解析為標籤",
     "Parse Merchant as Tag": "將商家解析為標籤",
+    "Auto Create Missing Accounts, Categories and Tags": "自動建立缺少的帳戶、分類和標籤",
     "Additional Prompt": "附加提示詞",
     "Data File": "資料檔案",
     "Data to import": "要匯入的資料",

@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "सदस्य को टैग के रूप में पार्स करें",
     "Parse Project as Tag": "प्रोजेक्ट को टैग के रूप में पार्स करें",
     "Parse Merchant as Tag": "विक्रेता को टैग के रूप में पार्स करें",
+    "Auto Create Missing Accounts, Categories and Tags": "गुम खाते, श्रेणियाँ और टैग स्वतः बनाएं",
     "Additional Prompt": "अतिरिक्त प्रॉम्प्ट",
     "Data File": "डेटा फ़ाइल",
     "Data to import": "आयात किया जाने वाला डेटा",

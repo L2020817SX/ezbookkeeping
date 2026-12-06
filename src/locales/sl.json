@@ -2330,6 +2330,7 @@
     "Parse Member as Tag": "Razčleni člana kot oznako",
     "Parse Project as Tag": "Razčleni projekt kot oznako",
     "Parse Merchant as Tag": "Razčleni trgovca kot oznako",
+    "Auto Create Missing Accounts, Categories and Tags": "Samodejno ustvari manjkajoče račune, kategorije in oznake",
     "Additional Prompt": "Additional Prompt",
     "Data File": "Podatkovna datoteka",
     "Data to import": "Podatki za uvoz",
