@@ -293,7 +293,7 @@ export const SUPPORTED_IMPORT_FILE_CATEGORY_AND_TYPES: ImportFileCategoryAndType
             {
                 type: 'feidee_mymoney_xls',
                 name: 'Feidee MyMoney (Web) Data Export File',
-                extensions: '.xls',
+                extensions: '.xls,.xlsx',
                 supportedAdditionalOptions: {
                     memberAsTag: false,
                     projectAsTag: false,

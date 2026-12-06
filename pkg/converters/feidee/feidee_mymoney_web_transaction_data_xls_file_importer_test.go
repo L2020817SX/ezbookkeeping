@@ -177,6 +177,114 @@ func TestFeideeMymoneyTransactionDataXlsImporterParseImportedData_MinimumValidDa
 	assert.Equal(t, "", allNewSubTransferCategories[0].Name)
 }
 
+func TestFeideeMymoneyTransactionDataXlsImporterParseImportedData_NewFormatXlsx(t *testing.T) {
+	importer := FeideeMymoneyWebTransactionDataXlsFileImporter
+	context := core.NewNullContext()
+
+	user := &models.User{
+		Uid:             1234567890,
+		DefaultCurrency: "CNY",
+	}
+
+	testdata, err := os.ReadFile("../../../testdata/feidee_mymoney_web_test_file.xlsx")
+	assert.Nil(t, err)
+
+	allNewTransactions, allNewAccounts, allNewSubExpenseCategories, allNewSubIncomeCategories, _, allNewTags, err := importer.ParseImportedData(context, user, testdata, time.UTC, converter.DefaultImporterOptions, nil, nil, nil, nil, nil)
+	assert.Nil(t, err)
+
+	assert.Equal(t, 10, len(allNewTransactions))
+	assert.Equal(t, 5, len(allNewAccounts))
+	assert.Equal(t, 0, len(allNewTags))
+
+	// expense with trailing spaces in sub category name
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_EXPENSE, allNewTransactions[0].Type)
+	assert.Equal(t, "2026-07-07 08:00:00", utils.FormatUnixTimeToLongDateTime(utils.GetUnixTimeFromTransactionTime(allNewTransactions[0].TransactionTime), time.UTC))
+	assert.Equal(t, int64(1230), allNewTransactions[0].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[0].OriginalSourceAccountName)
+	assert.Equal(t, "早午晚餐", allNewTransactions[0].OriginalCategoryName)
+	assert.Equal(t, "早餐", allNewTransactions[0].Comment)
+
+	// expense with thousand separator in amount ("1,234.50") and missing trailing comment column
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_EXPENSE, allNewTransactions[1].Type)
+	assert.Equal(t, int64(123450), allNewTransactions[1].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[1].OriginalSourceAccountName)
+	assert.Equal(t, "晚餐", allNewTransactions[1].OriginalCategoryName)
+	assert.Equal(t, "", allNewTransactions[1].Comment)
+
+	// income
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_INCOME, allNewTransactions[2].Type)
+	assert.Equal(t, int64(500000), allNewTransactions[2].Amount)
+	assert.Equal(t, "银行账户", allNewTransactions[2].OriginalSourceAccountName)
+	assert.Equal(t, "工资", allNewTransactions[2].OriginalCategoryName)
+	assert.Equal(t, "工资入账", allNewTransactions[2].Comment)
+
+	// transfer
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_TRANSFER_OUT, allNewTransactions[3].Type)
+	assert.Equal(t, int64(20000), allNewTransactions[3].Amount)
+	assert.Equal(t, "银行账户", allNewTransactions[3].OriginalSourceAccountName)
+	assert.Equal(t, "现金账户", allNewTransactions[3].OriginalDestinationAccountName)
+
+	// positive balance modification -> income
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_INCOME, allNewTransactions[4].Type)
+	assert.Equal(t, int64(10000), allNewTransactions[4].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[4].OriginalSourceAccountName)
+
+	// negative balance modification -> expense
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_EXPENSE, allNewTransactions[5].Type)
+	assert.Equal(t, int64(5000), allNewTransactions[5].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[5].OriginalSourceAccountName)
+
+	// negative outstanding balance modification -> income
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_INCOME, allNewTransactions[6].Type)
+	assert.Equal(t, int64(30000), allNewTransactions[6].Amount)
+	assert.Equal(t, "信用卡账户", allNewTransactions[6].OriginalSourceAccountName)
+
+	// refund -> expense
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_EXPENSE, allNewTransactions[7].Type)
+	assert.Equal(t, int64(2000), allNewTransactions[7].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[7].OriginalSourceAccountName)
+
+	// receivable modification with foreign currency account
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_INCOME, allNewTransactions[8].Type)
+	assert.Equal(t, int64(100000), allNewTransactions[8].Amount)
+	assert.Equal(t, "应收账户", allNewTransactions[8].OriginalSourceAccountName)
+
+	// borrow in -> transfer
+	assert.Equal(t, models.TRANSACTION_DB_TYPE_TRANSFER_OUT, allNewTransactions[9].Type)
+	assert.Equal(t, int64(50000), allNewTransactions[9].Amount)
+	assert.Equal(t, "现金账户", allNewTransactions[9].OriginalSourceAccountName)
+	assert.Equal(t, "朋友账户", allNewTransactions[9].OriginalDestinationAccountName)
+
+	accountCurrencies := make(map[string]string, len(allNewAccounts))
+
+	for _, account := range allNewAccounts {
+		accountCurrencies[account.Name] = account.Currency
+	}
+
+	assert.Equal(t, "CNY", accountCurrencies["现金账户"])
+	assert.Equal(t, "CNY", accountCurrencies["银行账户"])
+	assert.Equal(t, "CNY", accountCurrencies["信用卡账户"])
+	assert.Equal(t, "USD", accountCurrencies["应收账户"])
+	assert.Equal(t, "CNY", accountCurrencies["朋友账户"])
+
+	expenseCategoryNames := make(map[string]bool, len(allNewSubExpenseCategories))
+
+	for _, category := range allNewSubExpenseCategories {
+		expenseCategoryNames[category.Name] = true
+	}
+
+	assert.True(t, expenseCategoryNames["早午晚餐"])
+	assert.True(t, expenseCategoryNames["晚餐"])
+
+	incomeCategoryNames := make(map[string]bool, len(allNewSubIncomeCategories))
+
+	for _, category := range allNewSubIncomeCategories {
+		incomeCategoryNames[category.Name] = true
+	}
+
+	assert.True(t, incomeCategoryNames["工资"])
+}
+
 func TestFeideeMymoneyTransactionDataXlsImporterParseImportedData_MinimumLegacyValidData(t *testing.T) {
 	importer := FeideeMymoneyWebTransactionDataXlsFileImporter
 	context := core.NewNullContext()

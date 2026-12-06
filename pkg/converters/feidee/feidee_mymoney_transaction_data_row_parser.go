@@ -1,6 +1,8 @@
 package feidee
 
 import (
+	"strings"
+
 	"github.com/mayswind/ezbookkeeping/pkg/converters/datatable"
 	"github.com/mayswind/ezbookkeeping/pkg/errs"
 	"github.com/mayswind/ezbookkeeping/pkg/models"
@@ -32,8 +34,11 @@ func (p *feideeMymoneyTransactionDataRowParser) Parse(data map[datatable.Transac
 	rowData = make(map[datatable.TransactionDataTableColumn]string, len(data))
 
 	for column, value := range data {
-		rowData[column] = value
+		rowData[column] = strings.TrimSpace(value)
 	}
+
+	// amount cells in xlsx files may be rendered with thousand separators (e.g. "1,234.50")
+	rowData[datatable.TRANSACTION_DATA_TABLE_AMOUNT] = strings.ReplaceAll(rowData[datatable.TRANSACTION_DATA_TABLE_AMOUNT], ",", "")
 
 	if rowData[datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME] != "" {
 		rowData[datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME] = p.getLongDateTime(rowData[datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME])

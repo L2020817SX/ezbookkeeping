@@ -17,6 +17,7 @@ var feideeMymoneyWebDataLegacyColumnNameMapping = map[datatable.TransactionDataT
 	datatable.TRANSACTION_DATA_TABLE_CATEGORY:             "分类",
 	datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY:         "子分类",
 	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:         "账户1",
+	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_CURRENCY:     "账户币种",
 	datatable.TRANSACTION_DATA_TABLE_AMOUNT:               "金额",
 	datatable.TRANSACTION_DATA_TABLE_RELATED_ACCOUNT_NAME: "账户2",
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:          "备注",
@@ -32,6 +33,7 @@ var feideeMymoneyWebDataExpenseColumnNameMapping = map[datatable.TransactionData
 	datatable.TRANSACTION_DATA_TABLE_CATEGORY:         "一级分类",
 	datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY:     "二级分类",
 	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:     "支出账户",
+	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_CURRENCY: "账户币种",
 	datatable.TRANSACTION_DATA_TABLE_AMOUNT:           "金额",
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:      "备注",
 	datatable.TRANSACTION_DATA_TABLE_MEMBER:           "成员",
@@ -46,6 +48,7 @@ var feideeMymoneyWebDataIncomeColumnNameMapping = map[datatable.TransactionDataT
 	datatable.TRANSACTION_DATA_TABLE_CATEGORY:         "一级分类",
 	datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY:     "二级分类",
 	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:     "收入账户",
+	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_CURRENCY: "账户币种",
 	datatable.TRANSACTION_DATA_TABLE_AMOUNT:           "金额",
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:      "备注",
 	datatable.TRANSACTION_DATA_TABLE_MEMBER:           "成员",
@@ -58,6 +61,7 @@ var feideeMymoneyWebDataTransferColumnNameMapping = map[datatable.TransactionDat
 	datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TIME:     "日期",
 	datatable.TRANSACTION_DATA_TABLE_TRANSACTION_TYPE:     "交易类型",
 	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:         "转出账户",
+	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_CURRENCY:     "账户币种",
 	datatable.TRANSACTION_DATA_TABLE_RELATED_ACCOUNT_NAME: "转入账户",
 	datatable.TRANSACTION_DATA_TABLE_AMOUNT:               "金额",
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:          "备注",
@@ -73,6 +77,7 @@ var feideeMymoneyWebDataBalanceModificationColumnNameMapping = map[datatable.Tra
 	datatable.TRANSACTION_DATA_TABLE_CATEGORY:             "一级分类",
 	datatable.TRANSACTION_DATA_TABLE_SUB_CATEGORY:         "二级分类",
 	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_NAME:         "账户1",
+	datatable.TRANSACTION_DATA_TABLE_ACCOUNT_CURRENCY:     "账户币种",
 	datatable.TRANSACTION_DATA_TABLE_AMOUNT:               "金额",
 	datatable.TRANSACTION_DATA_TABLE_RELATED_ACCOUNT_NAME: "账户2",
 	datatable.TRANSACTION_DATA_TABLE_DESCRIPTION:          "备注",
@@ -90,6 +95,13 @@ var feideeMymoneyWebTransactionTypeNames = map[string]models.TransactionType{
 	feideeMymoneyTransactionTypeNameMapping[models.TRANSACTION_TYPE_INCOME]:         models.TRANSACTION_TYPE_INCOME,
 	feideeMymoneyTransactionTypeNameMapping[models.TRANSACTION_TYPE_EXPENSE]:        models.TRANSACTION_TYPE_EXPENSE,
 	feideeMymoneyTransactionTypeNameMapping[models.TRANSACTION_TYPE_TRANSFER]:       models.TRANSACTION_TYPE_TRANSFER,
+	"退款": models.TRANSACTION_TYPE_EXPENSE,
+	"借入": models.TRANSACTION_TYPE_TRANSFER,
+	"借出": models.TRANSACTION_TYPE_TRANSFER,
+	"收债": models.TRANSACTION_TYPE_TRANSFER,
+	"还债": models.TRANSACTION_TYPE_TRANSFER,
+	"代付": models.TRANSACTION_TYPE_TRANSFER,
+	"报销": models.TRANSACTION_TYPE_TRANSFER,
 }
 
 // feideeMymoneyWebTransactionDataXlsFileImporter defines the structure of feidee mymoney (web) xls importer for transaction data
@@ -102,9 +114,17 @@ var (
 	FeideeMymoneyWebTransactionDataXlsFileImporter = &feideeMymoneyWebTransactionDataXlsFileImporter{}
 )
 
-// ParseImportedData returns the imported data by parsing the feidee mymoney (web) transaction xls data
+// ParseImportedData returns the imported data by parsing the feidee mymoney (web) transaction xls/xlsx data
 func (c *feideeMymoneyWebTransactionDataXlsFileImporter) ParseImportedData(ctx core.Context, user *models.User, data []byte, defaultTimezone *time.Location, additionalOptions converter.TransactionDataImporterOptions, accountMap map[string]*models.Account, expenseCategoryMap map[string]map[string]*models.TransactionCategory, incomeCategoryMap map[string]map[string]*models.TransactionCategory, transferCategoryMap map[string]map[string]*models.TransactionCategory, tagMap map[string]*models.TransactionTag) (models.ImportedTransactionSlice, []*models.Account, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionCategory, []*models.TransactionTag, error) {
-	dataTables, err := excel.CreateNewExcelMSCFBFileBasicDataTables(data, true)
+	var dataTables []datatable.BasicDataTable
+	var err error
+
+	if len(data) >= 4 && data[0] == 0x50 && data[1] == 0x4B && data[2] == 0x03 && data[3] == 0x04 {
+		// xlsx (Office Open XML) files are ZIP archives, while xls (Microsoft Compound File Binary) files are not
+		dataTables, err = excel.CreateNewExcelOOXMLFileBasicDataTables(data, true)
+	} else {
+		dataTables, err = excel.CreateNewExcelMSCFBFileBasicDataTables(data, true)
+	}
 
 	if err != nil {
 		return nil, nil, nil, nil, nil, nil, err
