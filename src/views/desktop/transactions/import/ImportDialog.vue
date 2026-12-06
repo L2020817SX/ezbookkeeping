@@ -1295,17 +1295,30 @@ function parseData(): void {
                 }
             }
 
-            importTransactionCheckDataTab.value?.reset();
+            const showParsedTransactions = (): void => {
+                importTransactionCheckDataTab.value?.reset();
 
-            if (parsedTransactions && parsedTransactions.length >= 0 && parsedTransactions.length < 10) {
-                importTransactionCheckDataTab.value?.setCountPerPage(-1);
+                if (parsedTransactions && parsedTransactions.length >= 0 && parsedTransactions.length < 10) {
+                    importTransactionCheckDataTab.value?.setCountPerPage(-1);
+                } else {
+                    importTransactionCheckDataTab.value?.setCountPerPage(10);
+                }
+
+                importTransactions.value = parsedTransactions;
+                currentStep.value = 'checkData';
+                submitting.value = false;
+            };
+
+            if (importAdditionalOptions.value.autoCreateItems) {
+                // missing accounts / categories / tags may have been created on server side during parsing
+                Promise.allSettled([
+                    accountsStore.loadAllAccounts({ force: true }),
+                    transactionCategoriesStore.loadAllCategories({ force: true }),
+                    transactionTagsStore.loadAllTags({ force: true })
+                ]).then(showParsedTransactions);
             } else {
-                importTransactionCheckDataTab.value?.setCountPerPage(10);
+                showParsedTransactions();
             }
-
-            importTransactions.value = parsedTransactions;
-            currentStep.value = 'checkData';
-            submitting.value = false;
         }).catch(error => {
             submitting.value = false;
 
