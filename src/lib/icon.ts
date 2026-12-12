@@ -11,6 +11,12 @@ import {
 
 import { type UserCustomIconInfoResponse } from '@/models/user_custom_icon.ts';
 
+import { SVG_ICON_CLASS_NAME_PREFIX } from '@/core/icon.ts';
+
+export function isSvgIconClassName(iconClassName: string): boolean {
+    return !!iconClassName && iconClassName.startsWith(SVG_ICON_CLASS_NAME_PREFIX);
+}
+
 export function getAccountIconType(iconType: number | undefined): AccountIconItemType {
     if (iconType === IconType.UserCustom) {
         return 'user-custom';

@@ -1,4 +1,4 @@
-import { computed, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 import { useUserCustomIconsStore } from '@/stores/userCustomIcon.ts';
 
@@ -8,10 +8,26 @@ import { ALL_ACCOUNT_ICONS, DEFAULT_ACCOUNT_ICON, ALL_CATEGORY_ICONS, DEFAULT_CA
 import { DEFAULT_ICON_COLOR, DEFAULT_ACCOUNT_COLOR, DEFAULT_CATEGORY_COLOR, DEFAULT_COLOR_STYLE_VARIABLE } from '@/consts/color.ts';
 
 import { isNumber } from '@/lib/common.ts';
+import { isSvgIconClassName } from '@/lib/icon.ts';
 
 type IconItemStyleName = string;
 type IconItemStyleValue = ColorValue | string | number | undefined;
 type MobileIconItemType = 'fixed-f7';
+
+const allSvgIcons = shallowRef<Record<string, string>>({});
+let svgIconsLoading = false;
+
+function loadSvgIcons(): void {
+    if (svgIconsLoading) {
+        return;
+    }
+
+    svgIconsLoading = true;
+
+    import('@/consts/svg_icon_data.ts').then(module => {
+        allSvgIcons.value = module.ALL_SVG_ICONS;
+    });
+}
 
 export interface CommonIconProps {
     iconType: CommonIconItemType | MobileIconItemType;
@@ -47,6 +63,26 @@ export function useItemIconBase(props: CommonIconProps) {
         } else {
             return getDefaultIconStyle(props.color, defaultColor, props.additionalColorAttr);
         }
+    });
+
+    const svgIconContent = computed<string | undefined>(() => {
+        let iconClassName: string | undefined;
+
+        if (props.iconType === 'account') {
+            iconClassName = getAccountIcon(props.iconId);
+        } else if (props.iconType === 'category') {
+            iconClassName = getCategoryIcon(props.iconId);
+        } else if (props.iconType === 'fixed') {
+            iconClassName = props.iconId.toString();
+        }
+
+        if (!iconClassName || !isSvgIconClassName(iconClassName)) {
+            return undefined;
+        }
+
+        loadSvgIcons();
+
+        return allSvgIcons.value[iconClassName];
     });
 
     function getAccountIcon(iconId: string | number): string {
@@ -152,6 +188,7 @@ export function useItemIconBase(props: CommonIconProps) {
     return {
         style,
         customIconUrl,
+        svgIconContent,
         getAccountIcon,
         getCategoryIcon
     }
